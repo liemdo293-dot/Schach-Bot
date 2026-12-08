@@ -1,0 +1,19 @@
+{
+  "name": "Schach-Roboter",
+  "short_name": "Schach-Robo",
+  "description": "Schach gegen einen Roboter mit eigener KI, vier Stärkestufen und Tipps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#CDD3D8",
+  "theme_color": "#CDD3D8",
+  "lang": "de",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

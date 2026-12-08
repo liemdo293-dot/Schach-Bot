@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schach-Roboter</title>
+  <meta name="claude:search" content="Schach gegen einen Roboter mit eigener Schach-KI in vier Stärkestufen. Man zieht Figuren per Tippen oder Ziehen, der Roboter reagiert mit LED-Gesicht und Sprüchen, gibt auf Wunsch Tipps und schätzt die Stellung ein. Werkbank-Look in gebürstetem Aluminium mit salbeigrünem Brett.">
+  <meta name="description" content="Spiel Schach gegen einen Roboter mit eigener KI, vier Stärkestufen, Tipps und Stellungseinschätzung.">
+  <meta name="theme-color" content="#CDD3D8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Schach-Roboter">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="robot" aria-label="Gegner">
+      <div class="face-wrap">
+        <svg class="face" id="face" data-mood="idle" viewBox="0 0 120 84" role="img" aria-label="Roboter-Gesicht">
+          <rect class="screen" x="2" y="2" width="116" height="80" rx="16"/>
+          <g class="scan"><rect x="2" y="2" width="116" height="80" rx="16" fill="url(#lines)"/></g>
+          <defs>
+            <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="rgba(255,255,255,.04)"/></pattern>
+          </defs>
+          <g class="eyes">
+            <g class="eye-set e-idle"><rect class="eye eye-l" x="28" y="24" width="16" height="22" rx="5"/><rect class="eye eye-r" x="76" y="24" width="16" height="22" rx="5"/></g>
+            <g class="eye-set e-happy"><path d="M26 38q10-14 20 0M74 38q10-14 20 0"/></g>
+            <g class="eye-set e-shock"><circle cx="36" cy="34" r="11"/><circle cx="84" cy="34" r="11"/></g>
+            <g class="eye-set e-worried"><rect x="28" y="30" width="16" height="12" rx="4"/><rect x="76" y="30" width="16" height="12" rx="4"/><path d="M26 24l16 4M94 24l-16 4"/></g>
+            <g class="eye-set e-smug"><rect x="28" y="32" width="16" height="8" rx="3"/><rect x="76" y="26" width="16" height="16" rx="5"/></g>
+            <g class="eye-set e-dead"><path d="M28 26l16 16M44 26l-16 16M76 26l16 16M92 26l-16 16"/></g>
+          </g>
+          <g class="mouths">
+            <path class="mouth m-idle" d="M48 62q12 6 24 0"/>
+            <g class="mouth m-think"><circle cx="50" cy="62" r="2.6"/><circle cx="60" cy="62" r="2.6"/><circle cx="70" cy="62" r="2.6"/></g>
+            <path class="mouth m-happy" d="M42 58q18 16 36 0"/>
+            <ellipse class="mouth m-shock" cx="60" cy="63" rx="6" ry="7"/>
+            <path class="mouth m-worried" d="M44 64q4-5 8 0t8 0 8 0 8 0"/>
+            <path class="mouth m-smug" d="M48 62q14 4 26-6"/>
+            <path class="mouth m-dead" d="M46 66q14-10 28 0"/>
+          </g>
+        </svg>
+      </div>
+      <div class="robot-info">
+        <button class="robot-name" id="robotName" aria-haspopup="dialog">
+          <span id="robotTitle">Cortex</span>
+          <span class="robot-level" id="robotLevel">Stark</span>
+        </button>
+        <p class="speech" id="speech" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="evalbar" id="evalbar" aria-label="Stellungseinschätzung">
+      <div class="evalbar-track"><div class="evalbar-fill" id="evalFill"></div></div>
+      <p class="evalbar-text" id="evalText">Ausgeglichen</p>
+    </div>
+
+    <section class="board-area">
+      <div class="captured top" id="capTop"></div>
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Schachbrett"></div>
+        <div class="promo" id="promo" hidden>
+          <p>Umwandeln in</p>
+          <div class="promo-row" id="promoRow"></div>
+        </div>
+        <div class="result" id="result" hidden>
+          <div class="result-card">
+            <h2 id="resultTitle"></h2>
+            <p id="resultSub"></p>
+            <div class="result-actions">
+              <button class="btn primary" id="resultNew">Neue Partie</button>
+              <button class="btn" id="resultView">Brett ansehen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="captured bottom" id="capBottom"></div>
+    </section>
+
+    <section class="controls" aria-label="Steuerung">
+      <button class="btn" id="undoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 20.36 16l2.37-.78A10.5 10.5 0 0 0 12.5 8z"/></svg>Zurück</button>
+      <button class="btn" id="hintBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg>Tipp</button>
+      <button class="btn" id="flipBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4V9h11V7H7V4zm10 8v3H6v2h11v3l4-4-4-4z"/></svg>Drehen</button>
+      <button class="btn primary" id="newBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>Neu</button>
+    </section>
+
+    <ol class="moves" id="moves" aria-label="Zugliste"></ol>
+  </main>
+
+  <dialog class="sheet" id="newSheet" aria-labelledby="sheetTitle">
+    <form method="dialog" id="newForm">
+      <h2 id="sheetTitle">Neue Partie</h2>
+      <fieldset>
+        <legend>Gegner</legend>
+        <div class="levels" id="levels"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Du spielst</legend>
+        <div class="colors">
+          <label><input type="radio" name="color" value="w" checked><span><i class="dot w"></i>Weiß</span></label>
+          <label><input type="radio" name="color" value="b"><span><i class="dot b"></i>Schwarz</span></label>
+          <label><input type="radio" name="color" value="r"><span><i class="dot r"></i>Zufall</span></label>
+        </div>
+      </fieldset>
+      <div class="sheet-actions">
+        <button class="btn" value="cancel" formnovalidate>Abbrechen</button>
+        <button class="btn primary" value="start" id="startBtn">Partie starten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
